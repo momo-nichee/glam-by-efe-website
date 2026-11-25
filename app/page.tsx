@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Crown, GraduationCap, CalendarCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -61,10 +62,16 @@ export default function HomePage() {
               <WhatsAppButton variant="outline" className="h-12 px-7 text-base" />
             </div>
           </div>
-          <PhotoPlaceholder
-            label="Hero photo: a bride with Efe’s makeup"
-            ratio="aspect-[4/5] md:aspect-[5/6]"
-          />
+          <div className="relative aspect-[4/5] overflow-hidden rounded-2xl shadow-md md:aspect-[5/6]">
+            <Image
+              src="/images/hero.jpg"
+              alt="Close-up of a bridal makeup look with gold shimmer eyeshadow, defined brows and a deep red lip, worn with a burgundy gele headwrap and a coral bead necklace"
+              fill
+              priority
+              sizes="(min-width: 768px) 50vw, 100vw"
+              className="object-cover object-center"
+            />
+          </div>
         </div>
       </section>
 

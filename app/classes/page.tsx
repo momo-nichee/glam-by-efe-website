@@ -11,7 +11,14 @@ export const metadata: Metadata = {
 export default function ClassesPage() {
   return (
     <>
-      <PageHero eyebrow="Classes" title="Learn makeup with Efe">
+      <PageHero
+        eyebrow="Classes"
+        title="Learn makeup with Efe"
+        image={{
+          src: '/images/class-1.jpg',
+          alt: 'Model with warm copper eyeshadow, defined brows and a glossy pink lip, wearing a silver-grey gele headwrap and a coral bead necklace',
+        }}
+      >
         Choose the level that fits where you are now, then send a request below.
       </PageHero>
       <Section>
