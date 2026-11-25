@@ -1,7 +1,6 @@
 import type { Metadata } from 'next'
 import { MapPin, Plane } from 'lucide-react'
 import { PageHero, Section } from '@/components/site/page-hero'
-import { PhotoPlaceholder } from '@/components/site/photo-placeholder'
 
 export const metadata: Metadata = {
   title: 'About Efe',
@@ -18,7 +17,19 @@ export default function AboutPage() {
 
       <Section>
         <div className="grid items-start gap-10 md:grid-cols-2">
-          <PhotoPlaceholder label="Portrait of Efe" />
+          <div
+            aria-hidden="true"
+            className="relative flex aspect-[4/5] w-full items-end overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary to-accent p-8"
+          >
+            <div className="absolute -top-16 -right-16 size-56 rounded-full bg-primary-foreground/10" />
+            <div className="absolute top-1/3 -left-12 size-40 rounded-full bg-primary-foreground/10" />
+            <p className="relative text-3xl font-bold text-primary-foreground">
+              Glam by Efe
+              <span className="mt-1 block text-sm font-medium tracking-[0.2em] text-primary-foreground/80 uppercase">
+                GRA, Benin City
+              </span>
+            </p>
+          </div>
           <div className="flex flex-col gap-8">
             <div>
               <h2 className="text-2xl font-bold">Efe’s story</h2>
