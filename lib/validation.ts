@@ -1,4 +1,4 @@
-export type FormType = 'booking' | 'class' | 'inquiry' | 'complaint'
+export type FormType = 'booking' | 'class' | 'inquiry' | 'complaint' | 'urgent_date_request'
 
 export const BOOKING_SERVICES = [
   'Bridal makeup',

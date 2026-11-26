@@ -4,6 +4,8 @@ import { useState, type FormEvent } from 'react'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { useSubmitForm } from '@/lib/submit-form'
+import { isUnavailableDate, unavailableDateMessage } from '@/lib/availability'
+import { requestUrgentDateRequest } from '@/lib/urgent-date-request'
 import {
   BOOKING_LOCATIONS,
   BOOKING_SERVICES,
@@ -23,15 +25,16 @@ import {
   useToday,
 } from './fields'
 
-export function BookingForm({ defaultService = '' }: { defaultService?: string }) {
+export function BookingForm({ defaultService = '', defaultEventDate = '' }: { defaultService?: string; defaultEventDate?: string }) {
   const [service, setService] = useState(defaultService)
-  const [eventDate, setEventDate] = useState('')
+  const [eventDate, setEventDate] = useState(defaultEventDate)
   const [location, setLocation] = useState('')
   const today = useToday()
   const { send, loading, error, setError } = useSubmitForm()
 
   const personalContact = needsPersonalContact(service, eventDate)
   const isClass = service === 'Makeup class'
+  const unavailable = isUnavailableDate(eventDate)
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -39,6 +42,7 @@ export function BookingForm({ defaultService = '' }: { defaultService?: string }
     const name = String(data.get('name') ?? '').trim()
     const whatsapp = String(data.get('whatsapp') ?? '').trim()
 
+    if (unavailable) return setError(unavailableDateMessage)
     if (!isValidIsoDate(eventDate) || isPastDate(eventDate)) {
       return setError('Please choose an event date that is today or later.')
     }
@@ -95,7 +99,14 @@ export function BookingForm({ defaultService = '' }: { defaultService?: string }
         />
       </Field>
 
-      {personalContact && (
+      {unavailable && (
+        <div className="flex flex-col items-start gap-3" aria-live="polite">
+          <p className="text-sm leading-relaxed text-muted-foreground">{unavailableDateMessage}</p>
+          <button type="button" className="h-11 rounded-full bg-primary px-6 font-semibold text-primary-foreground" onClick={() => requestUrgentDateRequest(eventDate)}>Talk to Efe urgently</button>
+        </div>
+      )}
+
+      {!unavailable && personalContact && (
         <InfoNote>
           {isClass
             ? 'Efe will contact you personally about your class.'
@@ -103,6 +114,7 @@ export function BookingForm({ defaultService = '' }: { defaultService?: string }
         </InfoNote>
       )}
 
+      {!unavailable && <>
       <Field id="location" label="Where should Efe do your makeup?">
         <NativeSelect
           id="location"
@@ -175,11 +187,13 @@ export function BookingForm({ defaultService = '' }: { defaultService?: string }
       </Field>
 
       <FormError message={error} />
-      <SubmitButton loading={loading}>Send booking request</SubmitButton>
+      {!unavailable && <SubmitButton loading={loading}>Send booking request</SubmitButton>}
       <p className="text-center text-xs text-muted-foreground">
         Sending this form does not confirm your date. A date is confirmed only after the
         70% deposit is paid.
       </p>
+      </>}
+      <p className="text-center text-xs text-muted-foreground">We only use your details to reply to your request.</p>
     </form>
   )
 }

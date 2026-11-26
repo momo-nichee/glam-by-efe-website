@@ -5,6 +5,7 @@ import { ArrowRight, Check } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import { PageHero, Section } from '@/components/site/page-hero'
+import { AvailabilityCalendar } from '@/components/site/availability-calendar'
 
 export const metadata: Metadata = {
   title: 'Bridal Makeup',
@@ -95,6 +96,10 @@ export default function BridalPage() {
             </div>
           </div>
         </div>
+      </Section>
+
+      <Section title="Check available dates">
+        <AvailabilityCalendar />
       </Section>
 
       <section className="bg-secondary/60">

@@ -9,8 +9,9 @@ import {
   needsPersonalContact,
   type FormType,
 } from '@/lib/validation'
+import { isUnavailableDate, unavailableDateMessage } from '@/lib/availability'
 
-const FORM_TYPES: FormType[] = ['booking', 'class', 'inquiry', 'complaint']
+const FORM_TYPES: string[] = ['booking', 'class', 'inquiry', 'complaint', 'urgent_date_request']
 const SUBMISSION_SOURCE = 'glam-by-efe-website'
 const DELIVERY_ERROR =
   'We could not send your request right now. Please try again or message Efe on WhatsApp.'
@@ -72,6 +73,7 @@ export async function POST(request: Request) {
     if (!isValidIsoDate(eventDate) || isPastDate(eventDate)) {
       return fail('Please choose an event date that is today or later.')
     }
+    if (isUnavailableDate(eventDate)) return fail(unavailableDateMessage, 409)
     if (!(BOOKING_LOCATIONS as readonly string[]).includes(location)) {
       return fail('Please choose where you would like your makeup done.')
     }
@@ -115,9 +117,15 @@ export async function POST(request: Request) {
       return fail('Please enter a valid booking date.')
     }
     Object.assign(submission, { message, bookingDate })
-    if (formType === 'complaint') {
-      Object.assign(submission, { priority: 'high' })
-    }
+    Object.assign(submission, { priority: formType === 'complaint' ? 'high' : 'normal' })
+  }
+
+  if (formType === 'urgent_date_request') {
+    const message = text(body, 'message')
+    const eventDate = text(body, 'eventDate')
+    if (!message) return fail('Please write your message.')
+    if (!isValidIsoDate(eventDate)) return fail('Please enter a valid event date.')
+    Object.assign(submission, { message, eventDate, priority: 'urgent' })
   }
 
   const webhookUrl = process.env.WEBHOOK_URL?.trim()

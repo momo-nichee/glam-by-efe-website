@@ -112,6 +112,7 @@ export function ClassRequestForm({
 
       <FormError message={error} />
       <SubmitButton loading={loading}>Send class request</SubmitButton>
+      <p className="text-center text-xs text-muted-foreground">We only use your details to reply to your request.</p>
     </form>
   )
 }

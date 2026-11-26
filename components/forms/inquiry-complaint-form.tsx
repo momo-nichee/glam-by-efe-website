@@ -1,6 +1,6 @@
 'use client'
 
-import { useId, useState, type FormEvent } from 'react'
+import { useEffect, useId, useState, type FormEvent } from 'react'
 import { Input } from '@/components/ui/input'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
@@ -8,17 +8,23 @@ import { useSubmitForm } from '@/lib/submit-form'
 import { isValidWhatsApp } from '@/lib/validation'
 import { Field, FormError, HoneypotField, inputClass, SubmitButton } from './fields'
 
-type Kind = 'inquiry' | 'complaint'
+type Kind = 'inquiry' | 'complaint' | 'urgent_date_request'
 
 export function InquiryComplaintForm({
   idPrefix = 'inquiry',
   onSent,
+  initialKind = 'inquiry',
+  initialEventDate = '',
 }: {
   idPrefix?: string
   onSent?: () => void
+  initialKind?: Kind
+  initialEventDate?: string
 }) {
   const groupId = useId()
-  const [kind, setKind] = useState<Kind>('inquiry')
+  const [kind, setKind] = useState<Kind>(initialKind)
+  const [eventDate, setEventDate] = useState(initialEventDate)
+  useEffect(() => { setKind(initialKind); setEventDate(initialEventDate) }, [initialKind, initialEventDate])
   const { send, loading, error, setError } = useSubmitForm(onSent)
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -33,12 +39,13 @@ export function InquiryComplaintForm({
       return setError('Please enter a phone number with at least 10 digits.')
     }
     if (!message) return setError('Please write your message.')
+    if (kind === 'urgent_date_request' && !eventDate) return setError('Please choose an event date.')
 
     void send({
       formType: kind,
       name,
       whatsapp,
-      bookingDate: String(data.get('bookingDate') ?? ''),
+      ...(kind === 'urgent_date_request' ? { eventDate, priority: 'urgent' } : { bookingDate: String(data.get('bookingDate') ?? '') }),
       message,
       company: String(data.get('company') ?? ''),
     })
@@ -49,12 +56,12 @@ export function InquiryComplaintForm({
       <HoneypotField />
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-sm font-medium">What is this about?</legend>
-        <div className="grid grid-cols-2 gap-2">
-          {(['inquiry', 'complaint'] as const).map((option) => (
+        <div className="grid grid-cols-3 gap-2">
+          {(['inquiry', 'complaint', 'urgent_date_request'] as const).map((option) => (
             <label
               key={option}
               className={cn(
-                'flex h-11 cursor-pointer items-center justify-center rounded-lg border text-sm font-medium capitalize transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/30',
+                'flex min-h-11 cursor-pointer items-center justify-center rounded-lg border px-1 text-center text-xs font-medium capitalize transition-colors has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-ring/30 sm:text-sm',
                 kind === option
                   ? 'border-primary bg-primary text-primary-foreground'
                   : 'border-input bg-card text-foreground hover:bg-secondary',
@@ -68,7 +75,7 @@ export function InquiryComplaintForm({
                 onChange={() => setKind(option)}
                 className="sr-only"
               />
-              {option}
+              {option === 'urgent_date_request' ? 'Urgent date request' : option}
             </label>
           ))}
         </div>
@@ -97,14 +104,16 @@ export function InquiryComplaintForm({
         />
       </Field>
 
-      <Field id={`${idPrefix}-date`} label="Booking date" optional>
+      {kind === 'urgent_date_request' ? <Field id={`${idPrefix}-event-date`} label="Event date">
+        <Input id={`${idPrefix}-event-date`} name="eventDate" type="date" required value={eventDate} onChange={(e) => setEventDate(e.target.value)} className={inputClass} />
+      </Field> : <Field id={`${idPrefix}-date`} label="Booking date" optional>
         <Input
           id={`${idPrefix}-date`}
           name="bookingDate"
           type="date"
           className={inputClass}
         />
-      </Field>
+      </Field>}
 
       <Field id={`${idPrefix}-message`} label="Message">
         <Textarea
@@ -122,9 +131,8 @@ export function InquiryComplaintForm({
       </Field>
 
       <FormError message={error} />
-      <SubmitButton loading={loading}>
-        {kind === 'complaint' ? 'Send complaint' : 'Send inquiry'}
-      </SubmitButton>
+      <SubmitButton loading={loading}>{kind === 'complaint' ? 'Send complaint' : kind === 'urgent_date_request' ? 'Send urgent date request' : 'Send inquiry'}</SubmitButton>
+      <p className="text-center text-xs text-muted-foreground">We only use your details to reply to your request.</p>
     </form>
   )
 }

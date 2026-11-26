@@ -1,5 +1,4 @@
 import type { Metadata } from 'next'
-import { MapPin, Plane } from 'lucide-react'
 import { PageHero, Section } from '@/components/site/page-hero'
 
 export const metadata: Metadata = {
@@ -30,37 +29,10 @@ export default function AboutPage() {
               </span>
             </p>
           </div>
-          <div className="flex flex-col gap-8">
-            <div>
-              <h2 className="text-2xl font-bold">Efe’s story</h2>
-              <p className="mt-3 leading-relaxed text-muted-foreground">
-                Efe’s story goes here. Share how she started, what she loves about
-                makeup and what brides say it feels like to sit in her chair.
-              </p>
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold">Her approach</h2>
-              <p className="mt-3 leading-relaxed text-muted-foreground">
-                Elegant, warm and confident. Efe plans your look with you, plans
-                ahead for your date and keeps you updated on WhatsApp the whole way.
-              </p>
-            </div>
-            <ul className="flex flex-col gap-3">
-              <li className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
-                <MapPin aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
-                <span>
-                  <strong className="block">Location</strong>
-                  GRA, Benin City, Nigeria
-                </span>
-              </li>
-              <li className="flex items-start gap-3 rounded-xl border border-border bg-card p-4">
-                <Plane aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
-                <span>
-                  <strong className="block">Travel</strong>
-                  Yes, Efe travels. The client covers the travel fee.
-                </span>
-              </li>
-            </ul>
+          <div className="flex flex-col gap-5 leading-relaxed text-muted-foreground">
+            <p>Glam by Efe is a bridal and event makeup studio in GRA, Benin City. Efe specializes in traditional Edo bridal looks and modern white wedding makeup, plus glam for bridesmaids, family and guests. Every look is built around the client&apos;s skin, outfit and photos.</p>
+            <p>Efe also teaches. Her Beginner, Intermediate and Masterclass programmes take students from skin preparation to bridal work and running a makeup business.</p>
+            <p>Planning a wedding? Send your date early. Efe replies personally on WhatsApp, and your date is confirmed once your 70% deposit is paid. She travels, and the client covers the travel fee.</p>
           </div>
         </div>
       </Section>

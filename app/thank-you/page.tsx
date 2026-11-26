@@ -33,6 +33,10 @@ const MESSAGES: Record<string, { title: string; steps: string[] }> = {
     title: 'Your complaint has been sent',
     steps: ['Efe will read it and reply to you on WhatsApp.'],
   },
+  urgent_date_request: {
+    title: 'Your urgent date request has been sent',
+    steps: ['Efe will review your request and reply to you on WhatsApp.'],
+  },
 }
 
 export default async function ThankYouPage({

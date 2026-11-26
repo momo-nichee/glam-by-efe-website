@@ -53,6 +53,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-primary-foreground/15 px-4 py-4 text-center text-xs text-primary-foreground/70">
         © {new Date().getFullYear()} Glam by Efe · GRA, Benin City, Nigeria
+        <p className="mt-1">Demo project. The business and images are fictional samples.</p>
       </div>
     </footer>
   )

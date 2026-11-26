@@ -18,9 +18,9 @@ const NEXT_STEPS = [
 export default async function BookPage({
   searchParams,
 }: {
-  searchParams: Promise<{ service?: string }>
+  searchParams: Promise<{ service?: string; date?: string }>
 }) {
-  const { service } = await searchParams
+  const { service, date } = await searchParams
   return (
     <>
       <PageHero eyebrow="Book" title="Send your date to Efe">
@@ -29,7 +29,7 @@ export default async function BookPage({
       <Section>
         <div className="grid items-start gap-8 lg:grid-cols-[1.4fr_1fr]">
           <div className="rounded-2xl border border-border bg-card p-5 shadow-sm sm:p-8">
-            <BookingForm defaultService={service ?? ''} />
+            <BookingForm defaultService={service ?? ''} defaultEventDate={date ?? ''} />
           </div>
           <aside
             aria-labelledby="what-next"

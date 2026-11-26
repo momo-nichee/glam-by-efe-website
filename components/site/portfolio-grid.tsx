@@ -9,15 +9,16 @@ type Filter = (typeof FILTERS)[number]
 type Category = Exclude<Filter, 'All'>
 
 const ITEMS: { category: Category; src: string; alt: string }[] = [
-  { category: 'Bridal', src: '/images/bridal-1.jpg', alt: 'Bride in a coral traditional headpiece and coral beads with smoky eyes and plum lipstick.' },
-  { category: 'Guests', src: '/images/guest-1.jpg', alt: 'Guest with curly hair, green glitter eyeshadow and a gold sequined top.' },
   { category: 'Bridal', src: '/images/bridal-2.jpg', alt: 'Bride in profile with a coral traditional headpiece and beads, red lipstick and defined eyes.' },
-  { category: 'Classes', src: '/images/class-1.jpg', alt: 'Model with warm copper eyeshadow, defined brows and a glossy pink lip, wearing a silver-grey gele headwrap and a coral bead necklace.' },
+  { category: 'Bridal', src: '/images/bridal-1.jpg', alt: 'Bride in a coral traditional headpiece and coral beads with smoky eyes and plum lipstick.' },
+  { category: 'Bridal', src: '/images/hero.jpg', alt: 'Bridal makeup look featured by Glam by Efe.' },
   { category: 'Bridal', src: '/images/bridal-3.jpg', alt: 'Bride in a white veil and lace dress with natural, softly defined makeup.' },
-  { category: 'Guests', src: '/images/guest-2.jpg', alt: 'Smiling guest in a blue gele with purple smoky eye makeup.' },
-  { category: 'Classes', src: '/images/process-1.jpg', alt: 'A makeup artist applies eyeliner to a client during a makeup session.' },
   { category: 'Bridal', src: '/images/bridal-4.jpg', alt: 'Bride in red traditional attire and a coral beaded crown with warm eye makeup and brown lipstick.' },
+  { category: 'Guests', src: '/images/guest-1.jpg', alt: 'Guest with curly hair, green glitter eyeshadow and a gold sequined top.' },
+  { category: 'Guests', src: '/images/guest-2.jpg', alt: 'Smiling guest in a blue gele with purple smoky eye makeup.' },
   { category: 'Guests', src: '/images/guest-3.jpg', alt: 'Guest in a purple gele and lace outfit with soft purple eye makeup.' },
+  { category: 'Classes', src: '/images/class-1.jpg', alt: 'Model with warm copper eyeshadow, defined brows and a glossy pink lip, wearing a silver-grey gele headwrap and a coral bead necklace.' },
+  { category: 'Classes', src: '/images/process-1.jpg', alt: 'A makeup artist applies eyeliner to a client during a makeup session.' },
 ]
 
 export function PortfolioGrid() {
