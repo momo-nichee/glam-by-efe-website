@@ -1,22 +1,23 @@
 'use client'
 
+import Image from 'next/image'
 import { useState } from 'react'
-import { PhotoPlaceholder } from '@/components/site/photo-placeholder'
 import { cn } from '@/lib/utils'
 
 const FILTERS = ['All', 'Bridal', 'Guests', 'Classes'] as const
 type Filter = (typeof FILTERS)[number]
+type Category = Exclude<Filter, 'All'>
 
-const ITEMS: { category: Exclude<Filter, 'All'>; label: string }[] = [
-  { category: 'Bridal', label: 'Bridal look 1' },
-  { category: 'Guests', label: 'Guest glam 1' },
-  { category: 'Bridal', label: 'Bridal look 2' },
-  { category: 'Classes', label: 'Class session 1' },
-  { category: 'Bridal', label: 'Bridal look 3' },
-  { category: 'Guests', label: 'Guest glam 2' },
-  { category: 'Classes', label: 'Class session 2' },
-  { category: 'Bridal', label: 'Bridal look 4' },
-  { category: 'Guests', label: 'Guest glam 3' },
+const ITEMS: { category: Category; src: string; alt: string }[] = [
+  { category: 'Bridal', src: '/images/bridal-1.jpg', alt: 'Bride in a coral traditional headpiece and coral beads with smoky eyes and plum lipstick.' },
+  { category: 'Guests', src: '/images/guest-1.jpg', alt: 'Guest with curly hair, green glitter eyeshadow and a gold sequined top.' },
+  { category: 'Bridal', src: '/images/bridal-2.jpg', alt: 'Bride in profile with a coral traditional headpiece and beads, red lipstick and defined eyes.' },
+  { category: 'Classes', src: '/images/class-1.jpg', alt: 'Model with warm copper eyeshadow, defined brows and a glossy pink lip, wearing a silver-grey gele headwrap and a coral bead necklace.' },
+  { category: 'Bridal', src: '/images/bridal-3.jpg', alt: 'Bride in a white veil and lace dress with natural, softly defined makeup.' },
+  { category: 'Guests', src: '/images/guest-2.jpg', alt: 'Smiling guest in a blue gele with purple smoky eye makeup.' },
+  { category: 'Classes', src: '/images/process-1.jpg', alt: 'A makeup artist applies eyeliner to a client during a makeup session.' },
+  { category: 'Bridal', src: '/images/bridal-4.jpg', alt: 'Bride in red traditional attire and a coral beaded crown with warm eye makeup and brown lipstick.' },
+  { category: 'Guests', src: '/images/guest-3.jpg', alt: 'Guest in a purple gele and lace outfit with soft purple eye makeup.' },
 ]
 
 export function PortfolioGrid() {
@@ -45,8 +46,16 @@ export function PortfolioGrid() {
       </div>
       <ul className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3" aria-live="polite">
         {visible.map((item) => (
-          <li key={item.label}>
-            <PhotoPlaceholder label={`${item.category}: ${item.label}`} />
+          <li key={item.src}>
+            <div className="relative aspect-[4/5] overflow-hidden rounded-2xl">
+              <Image
+                src={item.src}
+                alt={item.alt}
+                fill
+                sizes="(min-width: 768px) 33vw, (min-width: 640px) 50vw, 50vw"
+                className="object-cover"
+              />
+            </div>
           </li>
         ))}
       </ul>

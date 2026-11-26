@@ -42,10 +42,9 @@ export function daysUntil(isoDate: string, today = todayInLagos()): number {
   return Math.round((toUtcDay(isoDate) - toUtcDay(today)) / 86_400_000)
 }
 
-/** Accepts 0903 073 4625, +234 903 073 4625 and 234903... */
+/** Accepts phone numbers containing at least ten digits, including common punctuation. */
 export function isValidWhatsApp(value: string): boolean {
-  const compact = value.replace(/[\s\-()]/g, '')
-  return /^0\d{10}$/.test(compact) || /^\+?234\d{10}$/.test(compact)
+  return (value.match(/\d/g) ?? []).length >= 10
 }
 
 export function needsPersonalContact(service: string, eventDate: string): boolean {

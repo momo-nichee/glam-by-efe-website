@@ -41,6 +41,17 @@ export function Field({
 export const inputClass =
   'h-11 rounded-lg border-input bg-card px-3 text-base md:text-sm'
 
+export function HoneypotField() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none absolute left-[-10000px] top-auto h-px w-px overflow-hidden"
+    >
+      <input name="company" type="text" autoComplete="off" tabIndex={-1} />
+    </div>
+  )
+}
+
 export function NativeSelect({
   className,
   children,

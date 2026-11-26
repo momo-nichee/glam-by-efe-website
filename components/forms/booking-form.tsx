@@ -15,6 +15,7 @@ import {
 import {
   Field,
   FormError,
+  HoneypotField,
   InfoNote,
   inputClass,
   NativeSelect,
@@ -43,7 +44,7 @@ export function BookingForm({ defaultService = '' }: { defaultService?: string }
     }
     if (!name) return setError('Please enter your name.')
     if (!isValidWhatsApp(whatsapp)) {
-      return setError('Please enter a valid WhatsApp number, e.g. 0903 073 4625.')
+      return setError('Please enter a phone number with at least 10 digits.')
     }
 
     void send({
@@ -55,11 +56,13 @@ export function BookingForm({ defaultService = '' }: { defaultService?: string }
       name,
       whatsapp,
       notes: String(data.get('notes') ?? '').trim(),
+      company: String(data.get('company') ?? ''),
     })
   }
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5" noValidate={false}>
+      <HoneypotField />
       <Field id="service" label="Service">
         <NativeSelect
           id="service"

@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/utils'
 import { useSubmitForm } from '@/lib/submit-form'
 import { isValidWhatsApp } from '@/lib/validation'
-import { Field, FormError, inputClass, SubmitButton } from './fields'
+import { Field, FormError, HoneypotField, inputClass, SubmitButton } from './fields'
 
 type Kind = 'inquiry' | 'complaint'
 
@@ -30,7 +30,7 @@ export function InquiryComplaintForm({
 
     if (!name) return setError('Please enter your name.')
     if (!isValidWhatsApp(whatsapp)) {
-      return setError('Please enter a valid WhatsApp number, e.g. 0903 073 4625.')
+      return setError('Please enter a phone number with at least 10 digits.')
     }
     if (!message) return setError('Please write your message.')
 
@@ -40,11 +40,13 @@ export function InquiryComplaintForm({
       whatsapp,
       bookingDate: String(data.get('bookingDate') ?? ''),
       message,
+      company: String(data.get('company') ?? ''),
     })
   }
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <HoneypotField />
       <fieldset className="flex flex-col gap-1.5">
         <legend className="mb-1.5 text-sm font-medium">What is this about?</legend>
         <div className="grid grid-cols-2 gap-2">

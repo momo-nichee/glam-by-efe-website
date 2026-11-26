@@ -6,7 +6,7 @@ import { Textarea } from '@/components/ui/textarea'
 import { CLASS_LEVELS } from '@/lib/site'
 import { useSubmitForm } from '@/lib/submit-form'
 import { isPastDate, isValidIsoDate, isValidWhatsApp } from '@/lib/validation'
-import { Field, FormError, inputClass, NativeSelect, SubmitButton, useToday } from './fields'
+import { Field, FormError, HoneypotField, inputClass, NativeSelect, SubmitButton, useToday } from './fields'
 
 export function ClassRequestForm({
   level,
@@ -27,7 +27,7 @@ export function ClassRequestForm({
 
     if (!name) return setError('Please enter your name.')
     if (!isValidWhatsApp(whatsapp)) {
-      return setError('Please enter a valid WhatsApp number, e.g. 0903 073 4625.')
+      return setError('Please enter a phone number with at least 10 digits.')
     }
     if (!isValidIsoDate(startDate) || isPastDate(startDate)) {
       return setError('Please choose a start date that is today or later.')
@@ -40,11 +40,13 @@ export function ClassRequestForm({
       whatsapp,
       startDate,
       message: String(data.get('message') ?? '').trim(),
+      company: String(data.get('company') ?? ''),
     })
   }
 
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-5">
+      <HoneypotField />
       <Field id="class-level" label="Class level">
         <NativeSelect
           id="class-level"

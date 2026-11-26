@@ -11,6 +11,9 @@ import {
 } from '@/lib/validation'
 
 const FORM_TYPES: FormType[] = ['booking', 'class', 'inquiry', 'complaint']
+const SUBMISSION_SOURCE = 'glam-by-efe-website'
+const DELIVERY_ERROR =
+  'We could not send your request right now. Please try again or message Efe on WhatsApp.'
 
 function text(body: Record<string, unknown>, key: string, max = 2000): string {
   const value = body[key]
@@ -22,11 +25,21 @@ function fail(error: string, status = 400) {
 }
 
 export async function POST(request: Request) {
-  let body: Record<string, unknown>
+  let raw: unknown
   try {
-    body = await request.json()
+    raw = await request.json()
   } catch {
     return fail('We could not read your request. Please try again.')
+  }
+
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return fail('We could not read your request. Please try again.')
+  }
+  const body = raw as Record<string, unknown>
+
+  // A filled honeypot is silently ignored so automated senders cannot probe validation.
+  if (text(body, 'company', 200)) {
+    return NextResponse.json({ ok: true })
   }
 
   const formType = text(body, 'formType') as FormType
@@ -38,10 +51,16 @@ export async function POST(request: Request) {
   const whatsapp = text(body, 'whatsapp', 40)
   if (!name) return fail('Please enter your name.')
   if (!isValidWhatsApp(whatsapp)) {
-    return fail('Please enter a valid Nigerian WhatsApp number, e.g. 0903 073 4625.')
+    return fail('Please enter a phone number with at least 10 digits.')
   }
 
-  const submission: Record<string, string> = { formType, name, whatsapp }
+  const submission: Record<string, unknown> = {
+    formType,
+    name,
+    whatsapp,
+    submittedAt: new Date().toISOString(),
+    source: SUBMISSION_SOURCE,
+  }
 
   if (formType === 'booking') {
     const service = text(body, 'service')
@@ -56,13 +75,23 @@ export async function POST(request: Request) {
     if (!(BOOKING_LOCATIONS as readonly string[]).includes(location)) {
       return fail('Please choose where you would like your makeup done.')
     }
+    const needsPersonalReview = needsPersonalContact(service, eventDate)
+    const reviewReason =
+      service === 'Makeup class'
+        ? 'makeup_class'
+        : needsPersonalReview
+          ? 'short_notice'
+          : null
+
     Object.assign(submission, {
       service,
       eventDate,
       location,
       venue: text(body, 'venue', 200),
       notes: text(body, 'notes'),
-      personalContact: String(needsPersonalContact(service, eventDate)),
+      needsPersonalReview,
+      reviewReason,
+      dateConfirmed: false,
     })
   }
 
@@ -86,10 +115,27 @@ export async function POST(request: Request) {
       return fail('Please enter a valid booking date.')
     }
     Object.assign(submission, { message, bookingDate })
+    if (formType === 'complaint') {
+      Object.assign(submission, { priority: 'high' })
+    }
   }
 
-  // Delivery (email, WhatsApp notification or database) is not connected yet.
-  console.log('[glam-by-efe] new submission', JSON.stringify(submission))
+  const webhookUrl = process.env.WEBHOOK_URL?.trim()
+  if (webhookUrl) {
+    try {
+      const response = await fetch(webhookUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(submission),
+        signal: AbortSignal.timeout(10_000),
+      })
+      if (!response.ok) return fail(DELIVERY_ERROR, 502)
+    } catch {
+      return fail(DELIVERY_ERROR, 502)
+    }
+  } else {
+    console.log('[glam-by-efe] new submission', JSON.stringify(submission))
+  }
 
   return NextResponse.json({ ok: true })
 }

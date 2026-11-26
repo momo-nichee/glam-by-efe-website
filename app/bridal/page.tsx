@@ -1,10 +1,10 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowRight, Check } from 'lucide-react'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion'
 import { Button } from '@/components/ui/button'
 import { PageHero, Section } from '@/components/site/page-hero'
-import { PhotoPlaceholder } from '@/components/site/photo-placeholder'
 
 export const metadata: Metadata = {
   title: 'Bridal Makeup',
@@ -65,7 +65,35 @@ export default function BridalPage() {
               </li>
             ))}
           </ul>
-          <PhotoPlaceholder label="Bridal package photo: bride getting ready" ratio="aspect-[4/3]" />
+          <div className="grid aspect-[4/3] grid-cols-2 grid-rows-2 gap-2">
+            <div className="relative row-span-2 overflow-hidden rounded-xl">
+              <Image
+                src="/images/bridal-1.jpg"
+                alt="Bride in a coral traditional headpiece and coral beads with smoky eyes and plum lipstick."
+                fill
+                sizes="(min-width: 768px) 20vw, 45vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="relative overflow-hidden rounded-xl">
+              <Image
+                src="/images/bridal-2.jpg"
+                alt="Bride in profile with a coral traditional headpiece and beads, red lipstick and defined eyes."
+                fill
+                sizes="(min-width: 768px) 12vw, 30vw"
+                className="object-cover"
+              />
+            </div>
+            <div className="relative overflow-hidden rounded-xl">
+              <Image
+                src="/images/bridal-3.jpg"
+                alt="Bride in a white veil and lace dress with natural, softly defined makeup."
+                fill
+                sizes="(min-width: 768px) 12vw, 30vw"
+                className="object-cover"
+              />
+            </div>
+          </div>
         </div>
       </Section>
 

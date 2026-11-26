@@ -4,13 +4,21 @@ import { ArrowRight, Crown, GraduationCap, CalendarCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { HowBookingWorks } from '@/components/site/how-booking-works'
 import { Section } from '@/components/site/page-hero'
-import { PhotoPlaceholder } from '@/components/site/photo-placeholder'
 import { WhatsAppButton } from '@/components/site/whatsapp-button'
 
 const FEATURED = [
-  'Bridal look: soft glam',
-  'Bridal look: bold lip',
-  'Bridal look: traditional wedding',
+  {
+    src: '/images/bridal-1.jpg',
+    alt: 'Bride in a coral traditional headpiece and coral beads with smoky eyes and plum lipstick.',
+  },
+  {
+    src: '/images/bridal-2.jpg',
+    alt: 'Bride in profile with a coral traditional headpiece and beads, red lipstick and defined eyes.',
+  },
+  {
+    src: '/images/bridal-3.jpg',
+    alt: 'Bride in a white veil and lace dress with natural, softly defined makeup.',
+  },
 ]
 
 const CARDS = [
@@ -79,15 +87,22 @@ export default function HomePage() {
 
       <Section
         title="Featured work"
-        intro="A few of Efe’s looks. Real photos will replace these placeholders."
+        intro="A few of Efe’s looks."
       >
         <div className="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3">
-          {FEATURED.map((label, index) => (
-            <PhotoPlaceholder
-              key={label}
-              label={label}
-              className={index === 2 ? 'col-span-2 aspect-[16/10] md:col-span-1 md:aspect-[4/5]' : ''}
-            />
+          {FEATURED.map((item, index) => (
+            <div
+              key={item.src}
+              className={`relative overflow-hidden rounded-2xl ${index === 2 ? 'col-span-2 aspect-[16/10] md:col-span-1 md:aspect-[4/5]' : 'aspect-[4/5]'}`}
+            >
+              <Image
+                src={item.src}
+                alt={item.alt}
+                fill
+                sizes="(min-width: 768px) 33vw, (min-width: 640px) 50vw, 50vw"
+                className="object-cover"
+              />
+            </div>
           ))}
         </div>
         <div className="mt-8">

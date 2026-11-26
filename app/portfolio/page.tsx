@@ -11,7 +11,7 @@ export default function PortfolioPage() {
   return (
     <>
       <PageHero eyebrow="Portfolio" title="Looks by Efe">
-        Filter by bridal, guests or classes. Real photos will replace the placeholders.
+        Filter by bridal, guests or classes.
       </PageHero>
       <Section>
         <PortfolioGrid />
