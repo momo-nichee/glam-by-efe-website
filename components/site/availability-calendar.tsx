@@ -1,11 +1,11 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import Link from 'next/link'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
-import { isUnavailableDate, unavailableDateMessage } from '@/lib/availability'
+import { isUnavailableDate, sampleUnavailableDates, unavailableDateMessage } from '@/lib/availability'
 import { requestUrgentDateRequest } from '@/lib/urgent-date-request'
 import { daysUntil, todayInLagos } from '@/lib/validation'
 
@@ -23,11 +23,23 @@ function shiftMonth(month: string, amount: number) {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`
 }
 
-export function AvailabilityCalendar() {
+export function AvailabilityCalendar({ adminMode = false, initialUnavailableDates = [] }: { adminMode?: boolean; initialUnavailableDates?: string[] }) {
   const today = todayInLagos()
   const firstMonth = today.slice(0, 7)
   const [visibleMonth, setVisibleMonth] = useState(firstMonth)
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  const [dates, setDates] = useState<string[]>(adminMode ? initialUnavailableDates : [...sampleUnavailableDates])
+  const [datesLoaded, setDatesLoaded] = useState(adminMode)
+  const [saved, setSaved] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
+  useEffect(() => {
+    if (adminMode) return
+    fetch('/api/availability', { cache: 'no-store' })
+      .then(async (response) => response.ok ? response.json() : null)
+      .then((value: unknown) => { if (Array.isArray(value) && value.every((item) => typeof item === 'string')) { setDates(value); setDatesLoaded(true) } })
+      .catch(() => undefined)
+  }, [adminMode])
   const [year, monthNumber] = visibleMonth.split('-').map(Number)
   const monthIndex = monthNumber - 1
   const monthDate = new Date(Date.UTC(year, monthIndex, 1))
@@ -39,7 +51,8 @@ export function AvailabilityCalendar() {
   const firstWeekday = monthDate.getUTCDay()
   const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate()
   const offset = monthDistance(firstMonth, visibleMonth)
-  const selectedUnavailable = selectedDate ? isUnavailableDate(selectedDate) : false
+  const isTaken = (date: string) => dates.includes(date) || (!adminMode && !datesLoaded && isUnavailableDate(date))
+  const selectedUnavailable = selectedDate ? isTaken(selectedDate) : false
   const selectedNeedsReview =
     selectedDate !== null && !selectedUnavailable && daysUntil(selectedDate, today) < 14
   const bookHref = selectedDate
@@ -96,7 +109,7 @@ export function AvailabilityCalendar() {
           const day = index + 1
           const date = `${visibleMonth}-${String(day).padStart(2, '0')}`
           const past = date < today
-          const unavailable = isUnavailableDate(date)
+          const unavailable = isTaken(date)
           const selected = selectedDate === date
           const status = past ? 'past date' : unavailable ? 'not available' : 'available'
 
@@ -106,10 +119,25 @@ export function AvailabilityCalendar() {
               type="button"
               role="gridcell"
               aria-label={`${monthLabel} ${day}, ${status}`}
-              aria-pressed={selected}
+              aria-pressed={adminMode ? unavailable : selected}
               aria-current={date === today ? 'date' : undefined}
-              disabled={past}
-              onClick={() => setSelectedDate(date)}
+              disabled={past || (adminMode && saving)}
+              onClick={() => {
+                if (!adminMode) { setSelectedDate(date); return }
+                setSelectedDate(date)
+                setSaved(false)
+                setSaveError('')
+                setSaving(true)
+                fetch('/api/admin/dates', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ date, unavailable: !unavailable }) })
+                  .then(async (response) => {
+                    if (!response.ok) throw new Error('Could not save this date.')
+                    const value = await response.json()
+                    setDates(value.unavailableDates)
+                    setSaved(true)
+                  })
+                  .catch((error: Error) => setSaveError(error.message))
+                  .finally(() => setSaving(false))
+              }}
               className={cn(
                 'flex min-h-14 w-full flex-col items-center justify-start gap-1 rounded-lg border px-0.5 py-1 text-[11px] font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 focus-visible:outline-none sm:min-h-16 sm:text-sm',
                 past
@@ -131,7 +159,7 @@ export function AvailabilityCalendar() {
         })}
       </div>
 
-      {selectedDate && (
+      {adminMode ? <p className="mt-4 min-h-5 text-center text-xs text-muted-foreground" aria-live="polite">{saving ? 'Saving…' : saveError || (saved ? 'Saved' : 'Click a date to toggle Available and Taken.')}</p> : selectedDate && (
         <div className="mt-5 flex flex-col items-center gap-3 text-center" aria-live="polite">
           <p className="text-sm leading-relaxed text-muted-foreground">
             {selectedUnavailable
