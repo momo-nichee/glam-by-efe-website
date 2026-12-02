@@ -4,7 +4,7 @@ import { Redis } from '@upstash/redis'
 import { isPastDate, isValidIsoDate, isValidWhatsApp } from '@/lib/validation'
 
 export type EnrolmentLevel = 'Beginner' | 'Intermediate' | 'Masterclass'
-export type EnrolmentStatus = 'pending_payment' | 'paid_pending_review'
+export type EnrolmentStatus = 'pending_payment' | 'paid_pending_review' | 'confirmed' | 'declined'
 
 export type EnrolmentRecord = {
   reference: string
@@ -16,6 +16,8 @@ export type EnrolmentRecord = {
   amount: number
   status: EnrolmentStatus
   createdAt: string
+  confirmedAt?: string
+  declinedAt?: string
 }
 
 const AMOUNTS: Record<EnrolmentLevel, number> = {
@@ -71,7 +73,12 @@ export async function createEnrolment(input: Omit<EnrolmentRecord, 'reference' |
     }
     try {
       const created = await db.set(`enrolment:${reference}`, record, { nx: true })
-      if (created === 'OK') return record
+      if (created === 'OK') {
+        try { await db.sadd('enrolments', `enrolment:${reference}`) } catch (error) {
+          console.error('[glam-by-efe] could not index class enrolment', error)
+        }
+        return record
+      }
     } catch (error) {
       console.error('[glam-by-efe] could not save class enrolment', error)
       return null
@@ -89,6 +96,78 @@ export async function getEnrolment(reference: string): Promise<EnrolmentRecord |
     console.error('[glam-by-efe] could not read class enrolment', error)
     return null
   }
+}
+
+export async function listEnrolments(): Promise<EnrolmentRecord[]> {
+  const db = redis()
+  if (!db) throw new Error('The enrolment database is not configured.')
+  const records: EnrolmentRecord[] = []
+  let cursor: string | number = 0
+  do {
+    const scanResult = await db.scan(cursor, { match: 'enrolment:*', count: 100 })
+    const nextCursor: string = scanResult[0]
+    const scannedKeys: string[] = scanResult[1]
+    cursor = nextCursor
+    const keys = scannedKeys.filter((key) => !key.startsWith('enrolment:paid-once:'))
+    if (keys.length) {
+      await db.sadd('enrolments', keys[0], ...keys.slice(1))
+      const values = await Promise.all(keys.map((key) => db.get<EnrolmentRecord>(key)))
+      for (const record of values) {
+        if (record && typeof record.reference === 'string' && typeof record.createdAt === 'string') records.push(record)
+      }
+    }
+  } while (String(cursor) !== '0')
+  return records.sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
+}
+
+export async function setRegistrationDecision(
+  record: EnrolmentRecord,
+  decision: 'confirmed' | 'declined',
+  at: string,
+): Promise<boolean> {
+  const db = redis()
+  if (!db) throw new Error('The enrolment database is not configured.')
+  const field = decision === 'confirmed' ? 'confirmedAt' : 'declinedAt'
+  const script = `
+    local raw = redis.call('GET', KEYS[1])
+    if not raw then return 0 end
+    local record = cjson.decode(raw)
+    if record.status ~= 'paid_pending_review' then return 0 end
+    record.status = ARGV[1]
+    record[ARGV[2]] = ARGV[3]
+    redis.call('SET', KEYS[1], cjson.encode(record))
+    return 1
+  `
+  const result = await db.eval<[string, string, string], number>(script, [`enrolment:${record.reference}`], [decision, field, at])
+  return result === 1
+}
+
+export async function sendRegistrationDecisionWebhook(
+  record: EnrolmentRecord,
+  decision: 'confirmed' | 'declined',
+): Promise<void> {
+  const data = {
+    formType: decision === 'confirmed' ? 'class_enrolment_confirmed' : 'class_enrolment_declined',
+    status: decision,
+    name: record.name,
+    email: record.email,
+    phone: record.phone,
+    level: record.level,
+    startDate: record.startDate,
+    reference: record.reference,
+  }
+  const webhookUrl = process.env.WEBHOOK_URL?.trim()
+  if (!webhookUrl) {
+    console.log('[glam-by-efe] class enrolment decision', JSON.stringify(data))
+    return
+  }
+  const response = await fetch(webhookUrl, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+    signal: AbortSignal.timeout(10_000),
+  })
+  if (!response.ok) throw new Error(`Class enrolment webhook returned ${response.status}.`)
 }
 
 async function claimPaidProcessing(reference: string): Promise<boolean> {

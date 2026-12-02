@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { AvailabilityCalendar } from '@/components/site/availability-calendar'
+import { AdminDashboard } from '@/components/site/admin-dashboard'
 import { AdminLogin } from '@/components/site/admin-login'
 import { AdminLogout } from '@/components/site/admin-logout'
 import { getUnavailableDates } from '@/lib/availability-store'
@@ -25,6 +25,6 @@ export default async function AdminPage() {
       <h1 className="text-3xl font-bold text-primary">Manage available dates</h1>
       <AdminLogout />
     </div>
-    <AvailabilityCalendar adminMode initialUnavailableDates={unavailableDates} />
+    <AdminDashboard unavailableDates={unavailableDates} />
   </main>
 }
