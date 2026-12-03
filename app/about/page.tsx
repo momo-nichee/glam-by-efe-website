@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import { PageHero, Section } from '@/components/site/page-hero'
 
 export const metadata: Metadata = {
@@ -16,18 +17,17 @@ export default function AboutPage() {
 
       <Section>
         <div className="grid items-start gap-10 md:grid-cols-2">
-          <div
-            aria-hidden="true"
-            className="relative flex aspect-[4/5] w-full items-end overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary to-accent p-8"
-          >
-            <div className="absolute -top-16 -right-16 size-56 rounded-full bg-primary-foreground/10" />
-            <div className="absolute top-1/3 -left-12 size-40 rounded-full bg-primary-foreground/10" />
-            <p className="relative text-3xl font-bold text-primary-foreground">
-              Glam by Efe
-              <span className="mt-1 block text-sm font-medium tracking-[0.2em] text-primary-foreground/80 uppercase">
-                GRA, Benin City
-              </span>
-            </p>
+          <div className="relative aspect-[4/5] w-full overflow-hidden rounded-2xl">
+            <Image
+              src="/images/efe.png"
+              alt="Efe Omoregbe, bridal makeup artist"
+              fill
+              sizes="(min-width: 768px) 45vw, 90vw"
+              className="object-cover object-top"
+            />
+            <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent px-6 pt-16 pb-6">
+              <p className="text-sm font-semibold text-white">Glam by Efe, GRA, Benin City</p>
+            </div>
           </div>
 
           <div className="flex flex-col gap-5 leading-relaxed text-muted-foreground">
